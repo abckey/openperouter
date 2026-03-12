@@ -5,6 +5,7 @@ package conversion
 import (
 	"fmt"
 	"net"
+	"regexp"
 
 	"github.com/openperouter/openperouter/api/v1alpha1"
 )
@@ -20,7 +21,8 @@ func ValidateUnderlays(underlays []v1alpha1.Underlay) error {
 		}
 
 		for _, neighbor := range underlay.Spec.Neighbors {
-			if underlay.Spec.ASN == neighbor.ASN {
+			// For interface-based neighbors, ASN check is not applicable
+			if neighbor.Interface == "" && underlay.Spec.ASN == neighbor.ASN {
 				return fmt.Errorf("underlay %s local ASN %d must be different from remote ASN %d", underlay.Name, underlay.Spec.ASN, neighbor.ASN)
 			}
 		}
@@ -31,15 +33,29 @@ func ValidateUnderlays(underlays []v1alpha1.Underlay) error {
 			}
 		}
 
-		if len(underlay.Spec.Nics) > 1 {
-			return fmt.Errorf("underlay %s can only have one nic, found %d", underlay.Name, len(underlay.Spec.Nics))
-		}
-
 		for _, n := range underlay.Spec.Nics {
-			if err := isValidInterfaceName(n); err != nil {
-				return fmt.Errorf("invalid nic name for underlay %s: %s - %w", underlay.Name, n, err)
+			if err := isValidNicPattern(n); err != nil {
+				return fmt.Errorf("invalid nic pattern for underlay %s: %s - %w", underlay.Name, n, err)
 			}
 		}
+	}
+	return nil
+}
+
+// isValidNicPattern validates a NIC name or glob pattern.
+// Allows alphanumeric characters, dots, hyphens, underscores, and glob wildcards (* and ?).
+// Pattern must start with an alphanumeric character or glob wildcard.
+func isValidNicPattern(pattern string) error {
+	if len(pattern) == 0 {
+		return fmt.Errorf("nic pattern cannot be empty")
+	}
+	if len(pattern) > 15 {
+		return fmt.Errorf("nic pattern too long (max 15 characters)")
+	}
+	// Pattern must start with alphanumeric or glob wildcard, then allow dots, hyphens, underscores
+	validPattern := regexp.MustCompile(`^[a-zA-Z0-9*?][a-zA-Z0-9._*?-]*$`)
+	if !validPattern.MatchString(pattern) {
+		return fmt.Errorf("nic pattern contains invalid characters or starts with invalid character")
 	}
 	return nil
 }

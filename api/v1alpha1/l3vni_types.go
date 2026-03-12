@@ -42,6 +42,16 @@ type L3VNISpec struct {
 	// HostSession is the configuration for the host session.
 	// +optional
 	HostSession *HostSession `json:"hostsession,omitempty"`
+
+	// RouteTargetImport is a list of route targets to import for this VNI.
+	// Format: "ASN:NN" (e.g., "65000:100")
+	// +optional
+	RouteTargetImport []string `json:"routeTargetImport,omitempty"`
+
+	// RouteTargetExport is a list of route targets to export for this VNI.
+	// Format: "ASN:NN" (e.g., "65000:100")
+	// +optional
+	RouteTargetExport []string `json:"routeTargetExport,omitempty"`
 }
 
 // L3VNIStatus defines the observed state of L3VNI.

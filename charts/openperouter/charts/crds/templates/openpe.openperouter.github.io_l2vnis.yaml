@@ -76,6 +76,20 @@ spec:
                 x-kubernetes-validations:
                 - message: L2GatewayIP can't be changed
                   rule: self == oldSelf
+              routeTargetExport:
+                description: |-
+                  RouteTargetExport is a list of route targets to export for this VNI.
+                  Format: "ASN:NN" (e.g., "65000:100")
+                items:
+                  type: string
+                type: array
+              routeTargetImport:
+                description: |-
+                  RouteTargetImport is a list of route targets to import for this VNI.
+                  Format: "ASN:NN" (e.g., "65000:100")
+                items:
+                  type: string
+                type: array
               vni:
                 description: VNI is the VXLan VNI to be used
                 format: int32

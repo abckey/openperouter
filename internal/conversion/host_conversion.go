@@ -35,7 +35,11 @@ func APItoHostConfig(nodeIndex int, targetNS string, apiConfig ApiConfigData) (H
 		TargetNS: targetNS,
 	}
 	if len(underlay.Spec.Nics) > 0 {
-		res.Underlay.UnderlayInterface = underlay.Spec.Nics[0]
+		matchedNics, err := hostnetwork.MatchNICs(underlay.Spec.Nics)
+		if err != nil {
+			return res, fmt.Errorf("failed to match NIC patterns: %w", err)
+		}
+		res.Underlay.UnderlayInterfaces = matchedNics
 	}
 
 	if len(apiConfig.L3Passthrough) == 1 {

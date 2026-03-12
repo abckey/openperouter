@@ -39,7 +39,7 @@ type UnderlaySpec struct {
 
 	// Nics is the list of physical nics to move under the PERouter namespace to connect
 	// to external routers. This field is optional when using Multus networks for TOR connectivity.
-	// +kubebuilder:validation:items:Pattern=`^[a-zA-Z][a-zA-Z0-9._-]*$`
+	// Supports glob patterns (e.g., "eth*", "eth?.4000") to match multiple interfaces.
 	// +kubebuilder:validation:items:MaxLength=15
 	Nics []string `json:"nics,omitempty"`
 

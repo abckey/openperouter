@@ -113,7 +113,7 @@ func TestValidateUnderlay(t *testing.T) {
 					ASN:  65001,
 				},
 			},
-			wantErr: true,
+			wantErr: false, // Multiple NICs are now supported
 		},
 		{
 			name: "same local and remote ASN",

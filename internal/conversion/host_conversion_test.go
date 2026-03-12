@@ -71,8 +71,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			l2vnis:        []v1alpha1.L2VNI{},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},
@@ -109,8 +109,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			l2vnis:        []v1alpha1.L2VNI{},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},
@@ -147,8 +147,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			l2vnis:        []v1alpha1.L2VNI{},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},
@@ -187,8 +187,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},
@@ -222,8 +222,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},
@@ -257,8 +257,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			l2vnis:        []v1alpha1.L2VNI{},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},
@@ -290,8 +290,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			l2vnis:        []v1alpha1.L2VNI{},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 			},
 			wantL3VNIParams: []hostnetwork.L3VNIParams{},
 			wantL2VNIParams: []hostnetwork.L2VNIParams{},
@@ -321,8 +321,8 @@ func TestAPItoHostConfig(t *testing.T) {
 				},
 			},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "eth0",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: []string{"eth0"},
+				TargetNS:           "namespace",
 			},
 			wantL3VNIParams: []hostnetwork.L3VNIParams{},
 			wantL2VNIParams: []hostnetwork.L2VNIParams{},
@@ -349,8 +349,8 @@ func TestAPItoHostConfig(t *testing.T) {
 			l2vnis:        []v1alpha1.L2VNI{},
 			l3Passthrough: []v1alpha1.L3Passthrough{},
 			wantUnderlay: hostnetwork.UnderlayParams{
-				UnderlayInterface: "",
-				TargetNS:          "namespace",
+				UnderlayInterfaces: nil,
+				TargetNS:           "namespace",
 				EVPN: &hostnetwork.UnderlayEVPNParams{
 					VtepIP: "10.0.0.0/32",
 				},

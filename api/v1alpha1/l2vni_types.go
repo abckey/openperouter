@@ -52,6 +52,16 @@ type L2VNISpec struct {
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="L2GatewayIP can't be changed"
 	L2GatewayIP string `json:"l2gatewayip,omitempty"`
+
+	// RouteTargetImport is a list of route targets to import for this VNI.
+	// Format: "ASN:NN" (e.g., "65000:100")
+	// +optional
+	RouteTargetImport []string `json:"routeTargetImport,omitempty"`
+
+	// RouteTargetExport is a list of route targets to export for this VNI.
+	// Format: "ASN:NN" (e.g., "65000:100")
+	// +optional
+	RouteTargetExport []string `json:"routeTargetExport,omitempty"`
 }
 
 // +kubebuilder:validation:Required

@@ -62,12 +62,14 @@ spec:
                     to.
                   properties:
                     address:
-                      description: Address is the IP address to establish the session
-                        with.
+                      description: |-
+                        Address is the IP address to establish the session with.
+                        Either Address or Interface must be specified, but not both.
                       type: string
                     asn:
-                      description: ASN is the AS number to use for the local end of
-                        the session.
+                      description: |-
+                        ASN is the AS number to use for the local end of the session.
+                        For interface-based (unnumbered) neighbors, this can be omitted and "external" will be used.
                       format: int32
                       maximum: 4294967295
                       minimum: 1
@@ -159,6 +161,12 @@ spec:
                       maximum: 4294967295
                       minimum: 0
                       type: integer
+                    interface:
+                      description: |-
+                        Interface specifies the interface for BGP unnumbered peering.
+                        When set, the neighbor uses IPv6 link-local addresses and "remote-as external".
+                        Either Address or Interface must be specified, but not both.
+                      type: string
                     keepaliveTime:
                       description: |-
                         KeepaliveTime is the requested BGP keepalive time, per RFC4271.
@@ -184,21 +192,23 @@ spec:
                       maximum: 16384
                       minimum: 0
                       type: integer
-                  required:
-                  - address
                   type: object
                   x-kubernetes-validations:
                   - message: hostASN must be different from asn for eBGP
                     rule: '!has(self.hostasn) || self.hostasn != self.asn'
+                  - message: either address or interface must be specified
+                    rule: has(self.address) || has(self.interface)
+                  - message: address and interface are mutually exclusive
+                    rule: '!(has(self.address) && has(self.interface))'
                 minItems: 1
                 type: array
               nics:
                 description: |-
                   Nics is the list of physical nics to move under the PERouter namespace to connect
                   to external routers. This field is optional when using Multus networks for TOR connectivity.
+                  Supports glob patterns (e.g., "eth*", "eth?.4000") to match multiple interfaces.
                 items:
                   maxLength: 15
-                  pattern: ^[a-zA-Z][a-zA-Z0-9._-]*$
                   type: string
                 type: array
               routeridcidr:

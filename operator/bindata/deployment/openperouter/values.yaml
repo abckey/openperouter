@@ -59,6 +59,10 @@ openperouter:
     reloader:
       resources: {}
   cri: "containerd" # cri to bind its socket, can be containerd or crio.
+  # -- Host path for FRR config directory used by controller
+  frrConfigHostPath: /etc/perouter/frr
+  # -- Host path for FRR shared config directory used by router
+  frrSharedConfigHostPath: /etc/perouter/frr
 
 webhook:
   enabled: true

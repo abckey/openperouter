@@ -344,6 +344,16 @@
               "crio"
             ],
             "default": "containerd"
+          },
+          "frrConfigHostPath": {
+            "type": "string",
+            "description": "Host path for FRR config directory used by controller.",
+            "default": "/etc/perouter/frr"
+          },
+          "frrSharedConfigHostPath": {
+            "type": "string",
+            "description": "Host path for FRR shared config directory used by router.",
+            "default": "/etc/perouter/frr"
           }
         },
         "default": {
@@ -383,7 +393,9 @@
             "resources": {},
             "reloader": {}
           },
-          "cri": "containerd"
+          "cri": "containerd",
+          "frrConfigHostPath": "/etc/perouter/frr",
+          "frrSharedConfigHostPath": "/etc/perouter/frr"
         }
       },
       "crds": {

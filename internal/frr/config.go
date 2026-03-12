@@ -24,6 +24,7 @@ type Config struct {
 	Hostname    string
 	Underlay    UnderlayConfig
 	VNIs        []L3VNIConfig
+	L2VNIs      []L2VNIConfig
 	Passthrough *PassthroughConfig
 	BFDProfiles []BFDProfile
 }
@@ -47,13 +48,21 @@ type PassthroughConfig struct {
 }
 
 type L3VNIConfig struct {
-	ASN             uint32
-	ToAdvertiseIPv4 []string
-	ToAdvertiseIPv6 []string
-	LocalNeighbor   *NeighborConfig
-	VRF             string
-	VNI             int
-	RouterID        string
+	ASN               uint32
+	ToAdvertiseIPv4   []string
+	ToAdvertiseIPv6   []string
+	LocalNeighbor     *NeighborConfig
+	VRF               string
+	VNI               int
+	RouterID          string
+	RouteTargetImport []string
+	RouteTargetExport []string
+}
+
+type L2VNIConfig struct {
+	VNI               int
+	RouteTargetImport []string
+	RouteTargetExport []string
 }
 
 type BFDProfile struct {
@@ -71,6 +80,7 @@ type NeighborConfig struct {
 	Name          string
 	ASN           uint32
 	Addr          string
+	Interface     string
 	Port          *uint16
 	HoldTime      *uint64
 	KeepaliveTime *uint64
@@ -83,6 +93,9 @@ type NeighborConfig struct {
 }
 
 func (n *NeighborConfig) ID() string {
+	if n.Interface != "" {
+		return n.Interface
+	}
 	return n.Addr
 }
 

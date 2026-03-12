@@ -222,7 +222,7 @@ spec:
           emptyDir: {}
         - name: frrsharedconfig
           hostPath:
-            path: /etc/perouter/frr
+            path: {{ .Values.openperouter.frrSharedConfigHostPath }}
             type: DirectoryOrCreate
         - name: frrconfig
           emptyDir: {}

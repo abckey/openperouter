@@ -73,6 +73,12 @@ router bgp {{ .ASN }} vrf {{ .VRF }}
   address-family l2vpn evpn
     advertise ipv4 unicast
     advertise ipv6 unicast
+{{- range .RouteTargetImport }}
+    route-target import {{ . }}
+{{- end }}
+{{- range .RouteTargetExport }}
+    route-target export {{ . }}
+{{- end }}
   exit-address-family
 exit
 {{- end }}

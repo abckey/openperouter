@@ -103,13 +103,31 @@ func APItoFRR(config ApiConfigData) (frr.Config, error) {
 		vniConfigs = append(vniConfigs, frrVNI...)
 	}
 
+	l2vniConfigs := l2vnisToFRR(config.L2VNIs)
+
 	return frr.Config{
 		Underlay:    underlayConfig,
 		VNIs:        vniConfigs,
+		L2VNIs:      l2vniConfigs,
 		Passthrough: passthroughConfig,
 		BFDProfiles: bfdProfiles,
 		Loglevel:    config.LogLevel,
 	}, nil
+}
+
+func l2vnisToFRR(l2vnis []v1alpha1.L2VNI) []frr.L2VNIConfig {
+	var result []frr.L2VNIConfig
+	for _, l2vni := range l2vnis {
+		if len(l2vni.Spec.RouteTargetImport) == 0 && len(l2vni.Spec.RouteTargetExport) == 0 {
+			continue
+		}
+		result = append(result, frr.L2VNIConfig{
+			VNI:               int(l2vni.Spec.VNI),
+			RouteTargetImport: l2vni.Spec.RouteTargetImport,
+			RouteTargetExport: l2vni.Spec.RouteTargetExport,
+		})
+	}
+	return result
 }
 
 func passthroughToFRR(passthrough v1alpha1.L3Passthrough, nodeIndex int) (*frr.PassthroughConfig, error) {
@@ -155,10 +173,12 @@ func l3vniToFRR(vni v1alpha1.L3VNI, routerID string, underlayASN uint32, nodeInd
 	if vni.Spec.HostSession == nil { // no neighbor, just the vni / vrf
 		return []frr.L3VNIConfig{
 			{
-				VNI:      int(vni.Spec.VNI),
-				VRF:      vni.Spec.VRF,
-				ASN:      underlayASN, // Since there is no session, the ASN is arbitrary
-				RouterID: routerID,
+				VNI:               int(vni.Spec.VNI),
+				VRF:               vni.Spec.VRF,
+				ASN:               underlayASN, // Since there is no session, the ASN is arbitrary
+				RouterID:          routerID,
+				RouteTargetImport: vni.Spec.RouteTargetImport,
+				RouteTargetExport: vni.Spec.RouteTargetExport,
 			},
 		}, nil
 	}
@@ -205,11 +225,13 @@ func createVNIConfig(vni v1alpha1.L3VNI, hostIP net.IP, mask net.IPMask, routerI
 	}
 
 	config := frr.L3VNIConfig{
-		ASN:           vni.Spec.HostSession.ASN,
-		VNI:           int(vni.Spec.VNI),
-		VRF:           vni.Spec.VRF,
-		RouterID:      routerID,
-		LocalNeighbor: vniNeighbor,
+		ASN:               vni.Spec.HostSession.ASN,
+		VNI:               int(vni.Spec.VNI),
+		VRF:               vni.Spec.VRF,
+		RouterID:          routerID,
+		LocalNeighbor:     vniNeighbor,
+		RouteTargetImport: vni.Spec.RouteTargetImport,
+		RouteTargetExport: vni.Spec.RouteTargetExport,
 	}
 
 	ipFamily := ipfamily.ForAddress(hostIP)
@@ -227,6 +249,36 @@ func createVNIConfig(vni v1alpha1.L3VNI, hostIP net.IP, mask net.IPMask, routerI
 }
 
 func neighborToFRR(n v1alpha1.Neighbor) (*frr.NeighborConfig, error) {
+	// Handle interface-based (unnumbered) neighbors
+	if n.Interface != "" {
+		res := &frr.NeighborConfig{
+			Name:      neighborName(n),
+			Interface: n.Interface,
+		}
+		var err error
+		res.HoldTime, res.KeepaliveTime, err = parseTimers(n.HoldTime, n.KeepaliveTime)
+		if err != nil {
+			return nil, fmt.Errorf("invalid timers for neighbor %s, err: %w", neighborName(n), err)
+		}
+
+		if n.ConnectTime != nil {
+			connectSecond, err := durationToUint64(n.ConnectTime.Duration / time.Second)
+			if err != nil {
+				return nil, fmt.Errorf("invalid connecttime %v: %w", n.ConnectTime.Duration, err)
+			}
+			res.ConnectTime = ptr.To(connectSecond)
+		}
+
+		if n.BFD != nil {
+			res.BFDEnabled = true
+			if !ptr.AllPtrFieldsNil(n.BFD) {
+				res.BFDProfile = bfdProfileNameForNeighbor(n)
+			}
+		}
+
+		return res, nil
+	}
+
 	neighborFamily, err := ipfamily.ForAddresses(n.Address)
 	if err != nil {
 		return nil, fmt.Errorf("failed to find ipfamily for %s, %w", n.Address, err)
@@ -299,6 +351,9 @@ func bfdProfileNameForNeighbor(n v1alpha1.Neighbor) string {
 }
 
 func neighborName(n v1alpha1.Neighbor) string {
+	if n.Interface != "" {
+		return fmt.Sprintf("interface@%s", n.Interface)
+	}
 	return fmt.Sprintf("%d@%s", n.ASN, n.Address)
 }
 

@@ -6,10 +6,14 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 // Neighbor represents a BGP Neighbor we want FRR to connect to.
 // +kubebuilder:validation:XValidation:rule="!has(self.hostasn) || self.hostasn != self.asn",message="hostASN must be different from asn for eBGP"
+// +kubebuilder:validation:XValidation:rule="has(self.address) || has(self.interface)",message="either address or interface must be specified"
+// +kubebuilder:validation:XValidation:rule="!(has(self.address) && has(self.interface))",message="address and interface are mutually exclusive"
 type Neighbor struct {
 	// ASN is the AS number to use for the local end of the session.
+	// For interface-based (unnumbered) neighbors, this can be omitted and "external" will be used.
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=4294967295
+	// +optional
 	ASN uint32 `json:"asn,omitempty"`
 
 	// ASN is the expected AS number for a BGP speaking component running in
@@ -20,7 +24,15 @@ type Neighbor struct {
 	HostASN *uint32 `json:"hostasn,omitempty"`
 
 	// Address is the IP address to establish the session with.
-	Address string `json:"address"`
+	// Either Address or Interface must be specified, but not both.
+	// +optional
+	Address string `json:"address,omitempty"`
+
+	// Interface specifies the interface for BGP unnumbered peering.
+	// When set, the neighbor uses IPv6 link-local addresses and "remote-as external".
+	// Either Address or Interface must be specified, but not both.
+	// +optional
+	Interface string `json:"interface,omitempty"`
 
 	// Port is the port to dial when establishing the session.
 	// Defaults to 179.

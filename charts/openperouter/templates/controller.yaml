@@ -131,6 +131,6 @@ spec:
         name: varrun
       {{- end }}
       - hostPath:
-          path: /etc/perouter/frr
+          path: {{ .Values.openperouter.frrConfigHostPath }}
           type: DirectoryOrCreate
         name: frr-config
